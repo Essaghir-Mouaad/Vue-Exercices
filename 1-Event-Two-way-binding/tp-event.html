@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manipulation de Vue</title>
+    <script src="https://unpkg.com/vue@3"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #8b5cf6 100%);
+        padding: 40px 20px;
+        position: relative;
+        overflow-x: hidden;
+      }
+
+      body::before {
+        content: '';
+        position: fixed;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+        background-size: 50px 50px;
+        animation: grid-move 20s linear infinite;
+        pointer-events: none;
+      }
+
+      @keyframes grid-move {
+        0% { transform: translate(0, 0); }
+        100% { transform: translate(50px, 50px); }
+      }
+
+      #monapp {
+        max-width: 900px;
+        margin: 0 auto;
+        position: relative;
+        z-index: 1;
+      }
+
+      .section {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 24px;
+        padding: 40px;
+        margin-bottom: 30px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .section:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+      }
+
+      h3 {
+        font-size: 28px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #1e3a8a 0%, #8b5cf6 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 25px;
+        text-align: center;
+      }
+
+      h4 {
+        font-size: 20px;
+        color: #1e293b;
+        margin-bottom: 20px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      h4::before {
+        content: '';
+        width: 4px;
+        height: 24px;
+        background: linear-gradient(180deg, #3b82f6, #8b5cf6);
+        border-radius: 2px;
+      }
+
+      h2 {
+        font-size: 24px;
+        color: #1e293b;
+        margin-bottom: 20px;
+        font-weight: 600;
+      }
+
+      button {
+        background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+        color: white;
+        border: none;
+        padding: 16px 36px;
+        font-size: 16px;
+        font-weight: 600;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+        position: relative;
+        overflow: hidden;
+        font-family: inherit;
+      }
+
+      button::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.3);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+      }
+
+      button:hover::before {
+        width: 300px;
+        height: 300px;
+      }
+
+      button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(59, 130, 246, 0.6);
+      }
+
+      button:active {
+        transform: translateY(-1px);
+      }
+
+      .fun-button {
+        display: block;
+        margin: 0 auto;
+        font-size: 18px;
+        min-width: 200px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .counter-section {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 30px;
+        margin-top: 30px;
+      }
+
+      .counter-section button {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        padding: 0;
+        font-size: 24px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .counter-section button:first-child {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+      }
+
+      .counter-section button:first-child:hover {
+        box-shadow: 0 8px 25px rgba(16, 185, 129, 0.6);
+      }
+
+      .counter-section button:last-child {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+      }
+
+      .counter-section button:last-child:hover {
+        box-shadow: 0 8px 25px rgba(239, 68, 68, 0.6);
+      }
+
+      .counter-display {
+        font-size: 48px;
+        font-weight: 700;
+        color: #1e293b;
+        min-width: 100px;
+        text-align: center;
+        background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+        padding: 20px 30px;
+        border-radius: 16px;
+        box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s ease;
+      }
+
+      .counter-display.bounce {
+        animation: bounce 0.3s ease;
+      }
+
+      @keyframes bounce {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+      }
+
+      hr {
+        display: none;
+      }
+
+      .radio-group {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        margin: 25px 0;
+      }
+
+      .radio-option {
+        display: flex;
+        align-items: center;
+        padding: 18px 24px;
+        background: #f8fafc;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        position: relative;
+      }
+
+      .radio-option:hover {
+        background: #f1f5f9;
+        transform: translateX(5px);
+      }
+
+      .radio-option.selected {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+        border-color: #3b82f6;
+      }
+
+      .radio-option input[type="radio"] {
+        width: 22px;
+        height: 22px;
+        margin-right: 15px;
+        cursor: pointer;
+        accent-color: #3b82f6;
+      }
+
+      .radio-option label {
+        font-size: 16px;
+        font-weight: 500;
+        color: #334155;
+        cursor: pointer;
+        flex: 1;
+      }
+
+      .text-display {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        padding: 30px;
+        border-radius: 16px;
+        margin-top: 30px;
+        border-left: 6px solid #3b82f6;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        min-height: 120px;
+        display: flex;
+        align-items: center;
+        transition: all 0.4s ease;
+      }
+
+      .text-content {
+        font-size: 16px;
+        line-height: 1.8;
+        animation: fadeIn 0.5s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .text-content.red {
+        color: #dc2626;
+      }
+
+      .text-content.green {
+        color: #059669;
+      }
+
+      .divider {
+        margin: 40px 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent 0%, #e2e8f0 50%, transparent 100%);
+      }
+
+      .section-title {
+        display: inline-block;
+        background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+        color: white;
+        padding: 8px 20px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+      }
+
+      @media (max-width: 768px) {
+        .section {
+          padding: 30px 20px;
+        }
+
+        .counter-section {
+          gap: 20px;
+        }
+
+        .counter-display {
+          font-size: 36px;
+          padding: 15px 20px;
+        }
+
+        h3 {
+          font-size: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="monapp">
+      <!-- Section 1: Fun Button -->
+	   <span class="section-title">Exercise 01</span>
+      <div class="section">
+        <h3>🎉 Interactive Fun Button</h3>
+        <button @click="Click" class="fun-button">{{ titre }}</button>
+      </div>
+
+      <!-- Section 2: Counter -->
+      <div class="section">
+        <span class="section-title">Exercise 02</span>
+        <h4>Counter Challenge</h4>
+        <div class="counter-section">
+          <button @click="Up" title="Increment">+</button>
+          <span class="counter-display" :class="{ bounce: animateCounter }">{{ result }}</span>
+          <button @click="Down" title="Decrement">−</button>
+        </div>
+      </div>
+
+      <!-- Section 3: Text Color Options -->
+      <div class="section">
+        <span class="section-title">Exercise 04</span>
+        <h4>Text Display Options</h4>
+        <h2>Choose a style for your text:</h2>
+        
+        <div class="radio-group">
+          <div class="radio-option" :class="{ selected: color === 'red' }" @click="color = 'red'">
+            <input v-model="color" value="red" type="radio" id="red" />
+            <label for="red">🔴 Display in Red</label>
+          </div>
+          
+          <div class="radio-option" :class="{ selected: color === 'green' }" @click="color = 'green'">
+            <input v-model="color" value="green" type="radio" id="green" />
+            <label for="green">🟢 Display in Green</label>
+          </div>
+          
+          <div class="radio-option" :class="{ selected: color === 'hide' }" @click="color = 'hide'">
+            <input v-model="color" value="hide" type="radio" id="hide" />
+            <label for="hide">👁️ Hide Text</label>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="text-display" v-if="color !== 'hide'">
+          <p class="text-content" :class="color" v-if="color === 'green' || color === 'red'">
+            Lorem ipsum dolor sit amet, consectetur adipisicing elit. Iure ipsum
+            quaerat, quasi aspernatur velit ad deleniti laudantium mollitia dicta
+            dignissimos? Excepturi voluptas consectetur quae necessitatibus.
+          </p>
+          <p class="text-content" style="color: #64748b;" v-if="!color">
+            👆 Please select an option above to display the text
+          </p>
+        </div>
+        
+        <div class="text-display" v-if="color === 'hide'" style="border-left-color: #64748b;">
+          <p class="text-content" style="color: #64748b; font-style: italic;">
+            ✨ Text is hidden! Select another option to reveal it.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const app = {
+        data() {
+          return {
+            titre: "Cliquez moi! 😊",
+            result: 0,
+            color: "",
+            animateCounter: false
+          };
+        },
+        methods: {
+          Click() {
+            this.titre = "Super Cliqué! 😍";
+            setTimeout(() => {
+              this.titre = "Cliquez encore! 🎊";
+            }, 2000);
+          },
+
+          Up() {
+            this.result++;
+            this.triggerAnimation();
+          },
+
+          Down() {
+            this.result--;
+            this.triggerAnimation();
+          },
+
+          triggerAnimation() {
+            this.animateCounter = true;
+            setTimeout(() => {
+              this.animateCounter = false;
+            }, 300);
+          }
+        },
+      };
+
+      Vue.createApp(app).mount("#monapp");
+    </script>
+  </body>
+</html>
